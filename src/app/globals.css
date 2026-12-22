@@ -1,26 +1,524 @@
 @import "tailwindcss";
+/* The liquid-glass kit styles its dark look with `dark:`. Tie it to the site's own tone (set in the admin),
+   not the visitor's OS setting: a dark OS must not put dark-mode text on this light site. */
+@custom-variant dark (&:where([data-tone="dark"] :not(.admin, .admin *)));
 
+/*
+ * Design tokens. Colours are injected at runtime from the CMS theme (see
+ * ThemeStyle) so the admin can switch presets without a rebuild.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #ffffff;
+  --ink: #0b0b0c;
+  --muted: #6e6e73;
+  --surface: #f5f5f7;
+  --line: color-mix(in oklab, var(--ink) 11%, transparent);
+  --glass: color-mix(in oklab, var(--paper) 78%, transparent);
+  --header-h: 52px;
+  --gutter: clamp(20px, 4vw, 56px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-apple: cubic-bezier(0.28, 0.11, 0.32, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-display-active), "Times New Roman", serif;
+  --ease-out: var(--ease-out);
+  --ease-apple: var(--ease-apple);
+  --breakpoint-xs: 380px;
+  --breakpoint-3xl: 1920px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ------------------------------------------------------------------ base -- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--paper);
+    color-scheme: light;
+  }
+  html[data-tone="dark"] {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.47;
+    letter-spacing: -0.022em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern", "liga", "calt";
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+  button {
+    cursor: pointer;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ----------------------------------------------------------- typography -- */
+@layer components {
+  .t-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(3rem, 1.4rem + 7.2vw, 9rem);
+    line-height: 0.94;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .t-h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.6rem, 1.6rem + 4.4vw, 6rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .t-h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.2rem, 1.5rem + 3vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+  .t-h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .t-lead {
+    font-size: clamp(1.1rem, 1rem + 0.45vw, 1.5rem);
+    line-height: 1.38;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+  }
+  .t-statement {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 1.2rem + 2.8vw, 4rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+  .t-eyebrow {
+    font-size: 12px;
+    line-height: 1.33;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .t-small {
+    font-size: 14px;
+    line-height: 1.43;
+    letter-spacing: -0.016em;
+  }
+
+  /* ------------------------------------------------------------ layout -- */
+  .container-x {
+    width: 100%;
+    max-width: 1680px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .section-y {
+    padding-block: clamp(80px, 11vw, 176px);
+  }
+
+  /* ----------------------------------------------------------- buttons -- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    min-height: 44px;
+    padding: 11px 22px;
+    border-radius: 980px;
+    font-size: 17px;
+    line-height: 1.18;
+    letter-spacing: -0.022em;
+    white-space: nowrap;
+    transition:
+      background-color 0.3s var(--ease-apple),
+      color 0.3s var(--ease-apple),
+      border-color 0.3s var(--ease-apple),
+      transform 0.3s var(--ease-apple);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--ink) 82%, var(--paper));
+  }
+  .btn-outline {
+    border: 1px solid currentColor;
+  }
+  .btn-outline:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .btn-light {
+    background: #fff;
+    color: #0b0b0c;
+  }
+  .btn-light:hover {
+    background: rgba(255, 255, 255, 0.86);
+  }
+  .btn-ghost-light {
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    color: #fff;
+  }
+  .btn-ghost-light:hover {
+    background: #fff;
+    color: #0b0b0c;
+  }
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: 17px;
+    text-underline-offset: 0.25em;
+  }
+  .link-arrow:hover {
+    text-decoration: underline;
+  }
+  .link-arrow::after {
+    content: "›";
+    font-size: 1.25em;
+    line-height: 1;
+    transform: translateY(-0.04em);
+    transition: transform 0.3s var(--ease-apple);
+  }
+  .link-arrow:hover::after {
+    transform: translate(3px, -0.04em);
+  }
+
+  /* -------------------------------------------------------------- misc -- */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  /* Sticky bars sit under the site header, and slide up when it hides. */
+  .gallery-filters {
+    /* Just under the header (its height plus its 1px hairline)… */
+    top: calc(var(--header-h) + 1px);
+    /* …and when the header slides away, this slides up with it: the same property (translate), time
+       and curve as the header's own, so the two move as one however fast the page is scrolled. */
+    transition: translate 0.5s var(--ease-apple);
+  }
+  html[data-header="hidden"] .gallery-filters {
+    translate: 0 calc(-1 * (var(--header-h) + 1px));
+  }
+  /* Something soft for the form's clear glass to bend (flat white reads as grey). */
+  .contact-glass {
+    background:
+      radial-gradient(60% 55% at 12% 8%, color-mix(in oklab, var(--ink) 9%, transparent), transparent 70%),
+      radial-gradient(50% 60% at 92% 30%, color-mix(in oklab, var(--ink) 6%, transparent), transparent 70%),
+      radial-gradient(70% 60% at 40% 100%, color-mix(in oklab, var(--ink) 7%, transparent), transparent 70%),
+      var(--surface);
+  }
+  .glass-dark {
+    background: rgb(0 0 0 / 0.22);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .hairline {
+    border-color: var(--line);
+  }
+  .img-placeholder {
+    background:
+      radial-gradient(120% 90% at 30% 20%, color-mix(in oklab, var(--ink) 6%, var(--surface)), var(--surface));
+  }
+  .logo-ink {
+    /* Logo is black ink on transparency; invert to white over imagery. */
+    transition: filter 0.4s var(--ease-apple);
+  }
+  [data-on-dark="true"] .logo-ink[data-invert="true"],
+  html[data-tone="dark"] .logo-ink[data-invert="true"] {
+    filter: invert(1);
+  }
+  .field {
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 17px;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .field::placeholder {
+    color: color-mix(in oklab, var(--muted) 80%, transparent);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--ink) 9%, transparent);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------- lenis --- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------- marquee --- */
+@keyframes marquee-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: marquee-x var(--marquee-duration, 60s) linear infinite;
+  animation-direction: var(--marquee-direction, normal);
+  will-change: transform;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* Hero text entrance (pure CSS so it never delays LCP). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 1.2s var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes cue {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------- justified gallery --- */
+.gallery-justified {
+  --row-h: 150px;
+}
+@media (min-width: 480px) {
+  .gallery-justified {
+    --row-h: 190px;
+  }
+}
+@media (min-width: 768px) {
+  .gallery-justified {
+    --row-h: 250px;
+  }
+}
+@media (min-width: 1280px) {
+  .gallery-justified {
+    --row-h: 340px;
+  }
+}
+@media (min-width: 1920px) {
+  .gallery-justified {
+    --row-h: 410px;
+  }
+}
+.gallery-justified[data-anim="on"] > figure {
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out);
+}
+.gallery-justified[data-anim="on"] > figure:not([data-seen]) {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+
+/* ------------------------------------------------------------- admin ---- */
+@layer components {
+  .admin {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    letter-spacing: -0.012em;
+  }
+  .admin-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #d2d2d7;
+    background: #fff;
+    color: #1d1d1f;
+    font-size: 15px;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .admin-input:focus {
+    outline: none;
+    border-color: #1d1d1f;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+  }
+  textarea.admin-input {
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      opacity 0.15s,
+      border-color 0.15s;
+  }
+  .admin-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .admin-btn-primary {
+    background: #1d1d1f;
+    color: #fff;
+  }
+  .admin-btn-primary:hover:not(:disabled) {
+    background: #3a3a3c;
+  }
+  .admin-btn-secondary {
+    background: #fff;
+    color: #1d1d1f;
+    border: 1px solid #d2d2d7;
+  }
+  .admin-btn-secondary:hover:not(:disabled) {
+    border-color: #1d1d1f;
+  }
+  .admin-btn-danger {
+    background: #fff;
+    color: #d70015;
+    border: 1px solid #f3c7cb;
+  }
+  .admin-btn-danger:hover:not(:disabled) {
+    background: #fff1f2;
+  }
+  .admin-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.04),
+      0 4px 18px rgba(0, 0, 0, 0.04);
+  }
+}
+
+/* GlassTabs (liquid-glass): the kit's resting label grey (neutral-500) is 4.2:1 on its own track.
+   One step darker clears WCAG AA (4.5:1); hover and the selected label keep the kit's colours. */
+@layer utilities {
+  html:not([data-tone="dark"]) [data-slot="segmented-control-item"][aria-checked="false"]:not(:hover),
+  .admin [data-slot="segmented-control-item"][aria-checked="false"]:not(:hover) {
+    color: #5e5e62;
+  }
+}
+
+/* Enquiry form: its glass fields show the same blue focus ring as the select and the message box. */
+.form-field:has(input:focus-visible) {
+  outline: 2px solid #3291ff;
+  outline-offset: 2px;
+}
+
+/* Hero slider: the track's resting label reads on a photo (the kit dims it for a plain page). */
+.hero-slide [data-glass-slide="label"] > span > span:first-child {
+  color: rgb(255 255 255 / 0.62);
+}
+
+/* Hero slider: the kit's spinner turns all the time, hidden; it only needs to while "Opening". */
+.hero-slide [role="slider"]:not([data-state="pending"]) [data-glass-slide="spinner"] * {
+  animation-play-state: paused;
 }
