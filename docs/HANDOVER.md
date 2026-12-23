@@ -8,14 +8,19 @@ Live site: **https://www.throughmyiris.com** · Admin: **https://www.throughmyir
 
 ## Accounts at a glance
 
+This repo is **public**, so personal account addresses are not written here. The exact account for each
+part is in **`ACCOUNTS (private).md`** inside the site's Google Drive folder. Ask the studio for access.
+
 | Part | Service | Account | Notes |
 |---|---|---|---|
-| Domain `throughmyiris.com` | GoDaddy | **throughmyirisoffice@gmail.com** | The only part on the studio's own account |
+| Domain `throughmyiris.com` | GoDaddy | Studio account | The only part on the studio's own account |
 | Hosting | Vercel, **Hobby (free) plan** | Personal account (Anirudh) | Project `throughmyiris-website` |
-| Code / version control | GitHub, private repo [`throughmyiris-ani/throughmyiris-website`](https://github.com/throughmyiris-ani/throughmyiris-website) | Personal account (Anirudh) | Akilesh ([Aki-563](https://github.com/Aki-563)) is a collaborator and pushes the code |
+| Code / version control | GitHub, **public** repo [`throughmyiris-ani/throughmyiris-website`](https://github.com/throughmyiris-ani/throughmyiris-website) | Personal account (Anirudh) | Akilesh ([Aki-563](https://github.com/Aki-563)) is a collaborator and pushes the code |
 | Storage: photos, page text, enquiries | Google Drive | Personal account (Anirudh) | Folder **"Through My Iris — Website"** |
 | Google sign-in for Drive (OAuth app) | Google Cloud, app `throughmyiris-website` | Personal account (Anirudh) | Published app; keys are in Vercel's environment variables |
-| Enquiry emails (sender) | Gmail | throughmyirisoffice@gmail.com, **backup** Personal account (Anirudh) | Set in Admin → Email notifications |
+| Enquiry emails (sender) | Gmail | Studio Gmail, with a **backup** personal Gmail | Set in Admin → Email notifications |
+
+The studio's public email, shown on the site, is throughmyirisoffice@gmail.com.
 
 An older repo, `throughmyirisoffice-maker/throughmyiris-website`, is no longer used.
 
@@ -58,23 +63,23 @@ Real values are **not** in this repo. They live in **Vercel → Project → Sett
 | `AUTH_SECRET` | Signs admin logins and encrypts saved secrets. **Keep it the same locally and on Vercel**, or app passwords saved on one won't work on the other. |
 | `SITE_URL` | `https://www.throughmyiris.com` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The Google Cloud OAuth app |
-| `GOOGLE_REFRESH_TOKEN` | The long-lived Drive sign-in of Personal account (Anirudh) |
+| `GOOGLE_REFRESH_TOKEN` | The long-lived Drive sign-in of the Drive account |
 | `DRIVE_ROOT_FOLDER_ID` | The "Through My Iris — Website" folder |
 
 To get fresh Google values, run the site locally (`npm run dev`), open `http://localhost:3000/admin#drive`, reconnect, and click **Show environment variables**. Google only allows that sign-in from `localhost` or `https`, not a network IP. Then update the values in Vercel and redeploy.
 
 ## Why it was set up this way
 
-- **Mostly personal accounts (Personal account (Anirudh)).** The studio's Gmail, throughmyirisoffice@gmail.com, has full storage, so it can't send or receive email. That blocked the verification codes Vercel and others send, so everything except the domain was created on Anirudh's personal account. The domain was already bought on the studio account.
+- **Mostly personal accounts (Anirudh's).** The studio's Gmail, throughmyirisoffice@gmail.com, has full storage, so it can't send or receive email. That blocked the verification codes Vercel and others send, so everything except the domain was created on Anirudh's personal account. The domain was already bought on the studio account.
 - **Vercel Hobby.** It's free and runs the Next.js site with no changes. Cloudflare was considered and rejected: its free plan limits per-request CPU, and the site's caching and image resizing would have needed porting.
 - **Google Drive as the database.** It's free, and the studio can add photos just by dropping them into Drive folders, with no extra service to pay for or learn.
-- **GitHub.** Version control and history; Vercel deploys from it automatically.
+- **GitHub, public repo.** Version control and history; Vercel deploys from it automatically. The repo is public because on Vercel's free Hobby plan, a **private** repo only deploys commits made by the Vercel account owner, and the code is pushed by a collaborator (Akilesh). With a public repo his commits deploy, at no cost. Nothing secret is in the repo: passwords and keys live in Vercel and Drive, and private account details are in Drive.
 - **Gmail with a backup sender.** Emails come from the studio's own address, and a second Gmail takes over when the first fails (full storage is the usual cause).
 
 ## Known limits and things to watch
 
 - **Storage.** Google's free 15 GB is shared between Gmail, Drive and Photos.
-  - **Personal account (Anirudh):** the site's photos fill it. When it's full, photo uploads fail and the backup sender stops working.
+  - **The Drive account (Anirudh's):** the site's photos fill it. When it's full, photo uploads fail and the backup sender stops working.
   - **throughmyirisoffice@gmail.com:** full now, so until space is freed or upgraded, enquiry emails go out from the backup sender.
   - Check both at one.google.com/storage.
 - **Vercel Hobby plan.** Vercel's terms say Hobby is for non-commercial use, and it has a monthly cap on image processing. If Vercel asks you to upgrade, or images stop resizing, move to Pro (about $20/month) or another host.
