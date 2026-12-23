@@ -8,6 +8,12 @@ import { disconnectDrive, driveHostingKeys, loadDriveStatus, saveDriveApp, type 
 
 const CALLBACK = "/api/admin/drive/callback";
 
+/** Google OAuth accepts http redirects only on localhost; anywhere else it must be https. */
+function googleAllowsOrigin(origin: string) {
+  const u = new URL(origin);
+  return u.protocol === "https:" || u.hostname === "localhost" || u.hostname === "127.0.0.1";
+}
+
 /** Admin → Google Drive: connect the studio's Drive, set up its folders and copy the site into it. */
 export function DriveSettings({ onChanged }: { onChanged?: () => void }) {
   const [status, setStatus] = useState<DriveStatus | null>(null);
@@ -53,9 +59,24 @@ export function DriveSettings({ onChanged }: { onChanged?: () => void }) {
     <div className="space-y-5">
       <StatusCard status={status} driveOk={driveOk} driveError={driveError} />
 
+      {status.source !== "env" && origin && !googleAllowsOrigin(origin) && (
+        <div className="admin-card flex items-start gap-3 p-5 ring-1 ring-amber-300" role="note">
+          <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+          <p className="text-[14px] text-[#424245]">
+            Google only allows sign-in from <strong>localhost</strong> or an <strong>https://</strong> website address, not from a network address like{" "}
+            <code className="text-[13px]">{new URL(origin).host}</code>. To connect Drive, open{" "}
+            <code className="text-[13px]">http://localhost:{new URL(origin).port || "3000"}/admin#drive</code> on the computer running the site.
+          </p>
+        </div>
+      )}
+
       {status.source !== "env" && (
         <>
-          <AppKeys status={status} redirectUri={origin + CALLBACK} onSaved={refresh} />
+          <AppKeys
+            status={status}
+            redirectUri={origin && (googleAllowsOrigin(origin) ? origin : `http://localhost:${new URL(origin).port || "3000"}`) + CALLBACK}
+            onSaved={refresh}
+          />
           <Step n={2} title={connected ? "Google account" : "Sign in with Google"} done={connected && !driveError}>
             <p className="text-[14px] text-[#6e6e73]">
               {connected
@@ -297,15 +318,32 @@ function CopyLocal({ status, onDone }: { status: DriveStatus; onDone: () => void
   );
 }
 
-function FolderMap({ status, drive }: { status: DriveStatus; drive: { rootId: string; galleryId: string; categories: { name: string; count: number }[] } }) {
+type DriveOk = Extract<NonNullable<DriveStatus["drive"]>, { rootId: string }>;
+
+function FolderMap({ status, drive }: { status: DriveStatus; drive: DriveOk }) {
   const link = (id: string) => `https://drive.google.com/drive/folders/${id}`;
+  const [refreshing, setRefreshing] = useState(false);
   return (
     <section className="admin-card p-5 sm:p-6">
       <h2 className="text-[16px] font-semibold">Folders in Drive</h2>
       <p className="mt-1 text-[14px] text-[#6e6e73]">
         Each folder inside <strong>Gallery</strong> is a filter on the gallery page. Upload photos (JPG, PNG, WebP) into one in Google Drive and they appear on
-        the site within about 5 minutes. A new folder becomes a new filter.
+        the site within about 5 minutes, or right away with <strong>Refresh from Drive</strong>. A new folder becomes a new filter once it has a photo.
       </p>
+      <AdminButton
+        className="mt-3"
+        size="sm"
+        disabled={refreshing}
+        onClick={async () => {
+          setRefreshing(true);
+          const res = await fetch("/api/admin/drive/refresh", { method: "POST" }).catch(() => null);
+          setRefreshing(false);
+          if (res?.ok) toast.success("The website now shows what's in Drive");
+          else toast.error("Could not refresh. Please try again.");
+        }}
+      >
+        <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /> {refreshing ? "Refreshing…" : "Refresh from Drive"}
+      </AdminButton>
       <ul className="mt-4 space-y-1 text-[14px]">
         <li className="flex items-center gap-2 font-medium">
           <FolderOpen className="h-4 w-4 opacity-70" /> {status.source === "env" ? "Website folder" : "Through My Iris — Website"}
@@ -325,6 +363,14 @@ function FolderMap({ status, drive }: { status: DriveStatus; drive: { rootId: st
               <li className="text-[13px] text-[#6e6e73]">No category folders yet: add them in Admin → Gallery or in Drive.</li>
             )}
           </ul>
+        </li>
+        <li className="ml-6">
+          <a className="flex items-center gap-2 font-medium text-[#0066cc] hover:underline" href={link(drive.carouselId)} target="_blank" rel="noreferrer">
+            <FolderOpen className="h-4 w-4" /> Home carousel
+          </a>
+          <span className="ml-6 block text-[12px] text-[#6e6e73]">
+            {drive.carouselCount} photos · the home page slideshow, in file-name order (1.jpg, 2.jpg…)
+          </span>
         </li>
         <li className="ml-6 flex items-center gap-2 text-[#424245]">
           <Folder className="h-4 w-4 opacity-60" /> Media <span className="text-[12px] text-[#6e6e73]">· hero slides, portraits, videos</span>

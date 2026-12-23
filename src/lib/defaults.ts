@@ -34,7 +34,7 @@ export const DEFAULT_CONTENT: Content = {
   contact: {
     phone: "+91 93618 72983",
     whatsapp: "919361872983",
-    email: "hello@throughmyiris.in",
+    email: "throughmyirisoffice@gmail.com",
     instagram: "https://www.instagram.com/throughmyiris___",
     facebook: "https://www.facebook.com/219188118177554",
     youtube: "",

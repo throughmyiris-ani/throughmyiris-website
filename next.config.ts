@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // `npm run dev` only: let phones/tablets/other computers on the local network open the dev
+  // server by IP (e.g. http://192.168.1.20:3000). Without this Next blocks its dev connection
+  // for those addresses and the page never becomes interactive. No effect on production.
+  allowedDevOrigins: ["10.*.*.*", "172.*.*.*", "192.168.*.*", "*.local"],
   cacheLife: {
     // Public site content: served from cache, refreshed in the background every
     // 5 minutes so files dropped straight into Google Drive show up by themselves.

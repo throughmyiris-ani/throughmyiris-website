@@ -1,8 +1,8 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { listGallery, readContent, sortGallery } from "./cms";
+import { listCarousel, listGallery, readContent, sortGallery } from "./cms";
 import { normalizeContent } from "./defaults";
-import type { GalleryCategory, GalleryItem } from "./types";
+import type { GalleryCategory, GalleryItem, MediaRef } from "./types";
 
 /**
  * Cached reads for public pages. Admin saves call updateTag("content"/"gallery")
@@ -34,5 +34,20 @@ export async function getGallery(): Promise<{ items: GalleryItem[]; categories: 
     console.error("Failed to list gallery", e);
     cacheLife("seconds");
     return { items: [], categories: [] };
+  }
+}
+
+/** Photos in the Drive "Home carousel" folder (refreshes with the gallery). */
+export async function getCarousel(): Promise<MediaRef[]> {
+  "use cache";
+  cacheTag("gallery");
+  try {
+    const files = await listCarousel();
+    cacheLife("site");
+    return files.map((f) => ({ id: f.id, w: f.w, h: f.h, mime: f.mime }));
+  } catch (e) {
+    console.error("Failed to list the home carousel", e);
+    cacheLife("seconds");
+    return [];
   }
 }

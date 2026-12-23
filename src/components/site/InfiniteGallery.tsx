@@ -146,6 +146,15 @@ export function InfiniteGallery({ initial, total: initialTotal, categories, allL
 
   const visibleCategories = categories.filter((c) => c.count > 0);
 
+  // "/gallery?category=Weddings" (the home page's category cards) opens on that filter.
+  useEffect(() => {
+    const wanted = new URLSearchParams(location.search).get("category")?.trim().toLowerCase();
+    const match = wanted && categories.find((c) => c.count > 0 && c.name.trim().toLowerCase() === wanted);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from the URL after hydration
+    if (match) choose(match.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
+
   return (
     <>
       {visibleCategories.length > 0 && (

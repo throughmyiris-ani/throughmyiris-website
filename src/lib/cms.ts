@@ -10,6 +10,7 @@ import type { Content, Enquiry, GalleryCategory, GalleryItem, MediaFile } from "
  *   content.json      – all site text & settings
  *   auth.json         – admin credentials (hashed)
  *   Gallery/<Category>/…  – portfolio images & videos (sub-folders are categories)
+ *   Home carousel/    – photos for the home page slideshow (used until slides are picked in the admin)
  *   Media/            – images & videos used around the site (hero, portraits…)
  *   Enquiries/        – one JSON file per contact-form submission
  */
@@ -18,6 +19,7 @@ const NAMES = {
   auth: "auth.json",
   gallery: "Gallery",
   media: "Media",
+  carousel: "Home carousel",
   enquiries: "Enquiries",
 } as const;
 
@@ -25,7 +27,7 @@ export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif
 export const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 export const isMediaType = (m: string) => IMAGE_TYPES.includes(m) || VIDEO_TYPES.includes(m);
 
-type Folders = { root: string; gallery: string; media: string; enquiries: string };
+type Folders = { root: string; gallery: string; media: string; enquiries: string; carousel: string };
 /** Per store: connecting Google Drive swaps the store, and its folders are different ones. */
 const foldersByStore = new WeakMap<object, Promise<Folders>>();
 
@@ -37,12 +39,13 @@ export function folders(): Promise<Folders> {
       const root = await store.rootId();
       const ensure = async (name: string) =>
         (await store.findChild(root, name, true)) ?? (await store.createFolder(root, name));
-      const [gallery, media, enquiries] = await Promise.all([
+      const [gallery, media, enquiries, carousel] = await Promise.all([
         ensure(NAMES.gallery),
         ensure(NAMES.media),
         ensure(NAMES.enquiries),
+        ensure(NAMES.carousel),
       ]);
-      return { root, gallery: gallery.id, media: media.id, enquiries: enquiries.id };
+      return { root, gallery: gallery.id, media: media.id, enquiries: enquiries.id, carousel: carousel.id };
     })().catch((e) => {
       foldersByStore.delete(store);
       throw e;
@@ -168,6 +171,16 @@ export async function listMedia(): Promise<MediaFile[]> {
     }));
 }
 
+/** Photos in the "Home carousel" folder, in name order (name them 1.jpg, 2.jpg… to set the order). */
+export async function listCarousel(): Promise<MediaFile[]> {
+  const { carousel } = await folders();
+  const files = await getStore().list(carousel, { folders: false });
+  return files
+    .filter((f) => isMediaType(f.mimeType))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+    .map((f) => ({ id: f.id, name: f.name, mime: f.mimeType, w: f.width || 1600, h: f.height || 1067, size: f.size, createdTime: f.createdTime }));
+}
+
 export async function deleteFile(id: string) {
   await assertInside(id, "any");
   await getStore().remove(id);
@@ -188,7 +201,7 @@ export async function resolveUploadTarget(target: string) {
 const allowCache = new Map<string, { ok: boolean; at: number }>();
 
 /**
- * Is `id` a file inside Gallery/ or Media/? Only such files may be served
+ * Is `id` a file inside Gallery/, Media/ or Home carousel/? Only such files may be served
  * publicly — never content.json, auth.json or enquiries.
  */
 export async function isPublicMedia(id: string): Promise<boolean> {
@@ -208,7 +221,7 @@ export async function isPublicMedia(id: string): Promise<boolean> {
 async function isInside(id: string, scope: "gallery" | "media" | "any", allowSelf = false): Promise<boolean> {
   if (!/^[\w-]{10,100}$/.test(id)) return false;
   const f = await folders();
-  const targets = scope === "gallery" ? [f.gallery] : scope === "media" ? [f.media] : [f.gallery, f.media];
+  const targets = scope === "gallery" ? [f.gallery] : scope === "media" ? [f.media] : [f.gallery, f.media, f.carousel];
   if (allowSelf && targets.includes(id)) return true;
   const store = getStore();
   let current = await store.get(id);

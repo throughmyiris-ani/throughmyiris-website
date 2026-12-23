@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { GlassLink } from "@/components/GlassLink";
-import { getContent, getGallery } from "@/lib/data";
+import { getCarousel, getContent, getGallery } from "@/lib/data";
 import type { MediaRef } from "@/lib/types";
 import { Media } from "@/components/Media";
 import { HeroSlideshow } from "@/components/site/HeroSlideshow";
@@ -13,15 +13,32 @@ import { TestimonialCarousel } from "@/components/site/TestimonialCarousel";
 import { CtaBand } from "@/components/site/CtaBand";
 
 export default async function HomePage() {
-  const [content, gallery] = await Promise.all([getContent(), getGallery()]);
+  const [content, gallery, carousel] = await Promise.all([getContent(), getGallery(), getCarousel()]);
   const { hero, statement, flow, services, stats, about, testimonials, cta } = content.home;
 
   const images = gallery.items.filter((i) => i.mime.startsWith("image/"));
   const featured = images.filter((i) => i.featured);
   const asRef = (i: (typeof images)[number]): MediaRef => ({ id: i.id, w: i.w, h: i.h, mime: i.mime, alt: i.caption });
 
-  // Hero falls back to featured (or latest) gallery photos until slides are chosen.
-  const heroMedia = hero.media.length ? hero.media : (featured.length ? featured : images).slice(0, 4).map(asRef);
+  // Slides picked in the admin, else the Drive "Home carousel" folder, else featured (or latest) gallery photos.
+  const heroMedia = hero.media.length
+    ? hero.media
+    : carousel.length
+      ? carousel
+      : (featured.length ? featured : images).slice(0, 4).map(asRef);
+
+  // A service card named like a gallery folder ("Weddings") shows that folder's newest photo
+  // and opens the gallery on that filter.
+  const categoryFor = (title: string) => gallery.categories.find((c) => c.name.trim().toLowerCase() === title.trim().toLowerCase());
+  const serviceImage = (title: string, i: number) => {
+    const cat = categoryFor(title);
+    const photo = cat ? images.find((im) => im.categoryId === cat.id) : images[i * 3];
+    return photo ? asRef(photo) : null;
+  };
+  const serviceHref = (title: string, href: string) => {
+    const cat = categoryFor(title);
+    return (!href || href === "/gallery") && cat?.count ? `/gallery?category=${encodeURIComponent(cat.name)}` : href || "/gallery";
+  };
 
   const reelSource =
     flow.source === "custom" && flow.images.length
@@ -135,11 +152,11 @@ export default async function HomePage() {
               {services.items.map((s, i) => (
                 <Reveal key={i} delay={(i % 2) * 0.08}>
                   <Link
-                    href={s.href || "/gallery"}
+                    href={serviceHref(s.title, s.href)}
                     className="group relative block aspect-[4/5] overflow-hidden rounded-[18px] bg-[#111] text-white sm:aspect-[5/4] md:aspect-[4/5] lg:aspect-[5/4]"
                   >
                     <Media
-                      media={s.image ?? (images[i * 3] ? asRef(images[i * 3]) : null)}
+                      media={s.image ?? serviceImage(s.title, i)}
                       fill
                       sizes="(min-width: 768px) 50vw, 100vw"
                       className="transition-transform duration-[1.6s] ease-out group-hover:scale-[1.04]"

@@ -19,6 +19,7 @@ import {
   deleteFile,
   folders,
   listEnquiries,
+  listCarousel,
   listGallery,
   listMedia,
   readContent,
@@ -211,7 +212,7 @@ export type DriveStatus = {
   connectedAt: string;
   migratedAt: string;
   /** The site folder in Drive, its gallery folders, or why Drive could not be reached. */
-  drive: { rootId: string; galleryId: string; categories: { name: string; count: number }[] } | { error: string } | null;
+  drive: { rootId: string; galleryId: string; carouselId: string; carouselCount: number; categories: { name: string; count: number }[] } | { error: string } | null;
   local: LocalSummary;
 };
 
@@ -223,8 +224,14 @@ export async function loadDriveStatus() {
     let drive: DriveStatus["drive"] = null;
     if (source) {
       try {
-        const [f, g] = await Promise.all([folders(), listGallery()]);
-        drive = { rootId: f.root, galleryId: f.gallery, categories: g.categories.map((c) => ({ name: c.name, count: c.count })) };
+        const [f, g, carousel] = await Promise.all([folders(), listGallery(), listCarousel()]);
+        drive = {
+          rootId: f.root,
+          galleryId: f.gallery,
+          carouselId: f.carousel,
+          carouselCount: carousel.length,
+          categories: g.categories.map((c) => ({ name: c.name, count: c.count })),
+        };
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
         drive = {
