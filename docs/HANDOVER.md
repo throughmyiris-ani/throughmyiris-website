@@ -10,12 +10,12 @@ Live site: **https://www.throughmyiris.com** · Admin: **https://www.throughmyir
 
 | Part | Service | Account | Notes |
 |---|---|---|---|
-| Domain `throughmyiris.com` | GoDaddy | **throughmyiris@gmail.com** | The only part on the studio's own account |
+| Domain `throughmyiris.com` | GoDaddy | **throughmyirisoffice@gmail.com** | The only part on the studio's own account |
 | Hosting | Vercel, **Hobby (free) plan** | Personal account (Anirudh) | Project `throughmyiris-website` |
 | Code / version control | GitHub, private repo [`throughmyiris-ani/throughmyiris-website`](https://github.com/throughmyiris-ani/throughmyiris-website) | Personal account (Anirudh) | Akilesh ([Aki-563](https://github.com/Aki-563)) is a collaborator and pushes the code |
 | Storage: photos, page text, enquiries | Google Drive | Personal account (Anirudh) | Folder **"Through My Iris — Website"** |
 | Google sign-in for Drive (OAuth app) | Google Cloud, app `throughmyiris-website` | Personal account (Anirudh) | Published app; keys are in Vercel's environment variables |
-| Enquiry emails (sender) | Gmail | throughmyiris@gmail.com, **backup** Personal account (Anirudh) | Set in Admin → Email notifications |
+| Enquiry emails (sender) | Gmail | throughmyirisoffice@gmail.com, **backup** Personal account (Anirudh) | Set in Admin → Email notifications |
 
 An older repo, `throughmyirisoffice-maker/throughmyiris-website`, is no longer used.
 
@@ -65,7 +65,7 @@ To get fresh Google values, run the site locally (`npm run dev`), open `http://l
 
 ## Why it was set up this way
 
-- **Mostly personal accounts (Personal account (Anirudh)).** The studio's Gmail, throughmyiris@gmail.com, has full storage, so it can't send or receive email. That blocked the verification codes Vercel and others send, so everything except the domain was created on Anirudh's personal account. The domain was already bought on the studio account.
+- **Mostly personal accounts (Personal account (Anirudh)).** The studio's Gmail, throughmyirisoffice@gmail.com, has full storage, so it can't send or receive email. That blocked the verification codes Vercel and others send, so everything except the domain was created on Anirudh's personal account. The domain was already bought on the studio account.
 - **Vercel Hobby.** It's free and runs the Next.js site with no changes. Cloudflare was considered and rejected: its free plan limits per-request CPU, and the site's caching and image resizing would have needed porting.
 - **Google Drive as the database.** It's free, and the studio can add photos just by dropping them into Drive folders, with no extra service to pay for or learn.
 - **GitHub.** Version control and history; Vercel deploys from it automatically.
@@ -75,7 +75,7 @@ To get fresh Google values, run the site locally (`npm run dev`), open `http://l
 
 - **Storage.** Google's free 15 GB is shared between Gmail, Drive and Photos.
   - **Personal account (Anirudh):** the site's photos fill it. When it's full, photo uploads fail and the backup sender stops working.
-  - **throughmyiris@gmail.com:** full now, so until space is freed or upgraded, enquiry emails go out from the backup sender.
+  - **throughmyirisoffice@gmail.com:** full now, so until space is freed or upgraded, enquiry emails go out from the backup sender.
   - Check both at one.google.com/storage.
 - **Vercel Hobby plan.** Vercel's terms say Hobby is for non-commercial use, and it has a monthly cap on image processing. If Vercel asks you to upgrade, or images stop resizing, move to Pro (about $20/month) or another host.
 - **Google sign-in.** The OAuth app must stay **Published**; in "Testing", Google expires the Drive sign-in after 7 days. If Drive stops working, reconnect as described in [Settings and secrets](#settings-and-secrets).
