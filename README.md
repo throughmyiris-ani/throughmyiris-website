@@ -2,6 +2,8 @@
 
 A minimal, editorial portfolio site with an **infinite gallery**, **About**, **Testimonials (with video)**, **Contact/enquiry form**, and a hidden **`/admin`** where every text, image, video, colour and link can be changed. **Google Drive is the database**: content, photos, videos and enquiries all live in a Drive folder. Photos dropped straight into the Drive *Gallery* folder appear on the site automatically.
 
+> **Accounts, hosting and why it is set up this way:** see [docs/HANDOVER.md](docs/HANDOVER.md).
+
 ## Stack
 
 | | |
