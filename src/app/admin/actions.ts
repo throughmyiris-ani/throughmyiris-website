@@ -32,6 +32,8 @@ import {
 } from "@/lib/cms";
 import { localSummary, type LocalSummary } from "@/lib/drive-sync";
 import { revoke } from "@/lib/google-oauth";
+import { openFallbackPassword, openPassword, readMailSettings, sealPassword, senders, writeMailSettings, type MailSettings } from "@/lib/mail-settings";
+import { gmailTransport, sendTestEmail } from "@/lib/notify";
 import { driveApp, driveCredentials, driveSource, readConnection, writeConnection } from "@/lib/store/connection";
 import type { Content, Enquiry } from "@/lib/types";
 
@@ -293,6 +295,100 @@ export async function driveHostingKeys() {
       `GOOGLE_REFRESH_TOKEN=${creds.refreshToken}`,
       `DRIVE_ROOT_FOLDER_ID=${root}`,
     ].join("\n");
+  });
+}
+
+// ------------------------------------------------------- email notifications ---
+
+type PasswordState = "ok" | "unreadable" | "none";
+
+export type MailSettingsView = Omit<MailSettings, "appPassword" | "fallbackAppPassword"> & {
+  /** "ok": saved and usable · "unreadable": saved with a different AUTH_SECRET · "none": not set. */
+  password: PasswordState;
+  fallbackPassword: PasswordState;
+};
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function viewOf(s: MailSettings): MailSettingsView {
+  const { appPassword, fallbackAppPassword, ...rest } = s;
+  return {
+    ...rest,
+    password: !appPassword ? "none" : openPassword(s) ? "ok" : "unreadable",
+    fallbackPassword: !fallbackAppPassword ? "none" : openFallbackPassword(s) ? "ok" : "unreadable",
+  };
+}
+
+/** Checks a typed app password with Gmail; returns it sealed, ready to save. */
+async function checkedPassword(user: string, typed: string, label: string) {
+  const pw = typed.replace(/\s+/g, "");
+  if (!/^[a-zA-Z]{16}$/.test(pw)) throw new Error(`${label}: a Gmail app password is 16 letters (e.g. abcd efgh ijkl mnop). Please copy it again.`);
+  try {
+    const t = gmailTransport(user, pw);
+    await t.verify();
+    t.close();
+  } catch {
+    throw new Error(`${label}: Gmail didn't accept ${user} with that app password. Check that 2-Step Verification is on and the app password was made while signed in to ${user}.`);
+  }
+  return sealPassword(pw);
+}
+
+export async function loadMailSettings() {
+  return guard(async () => viewOf(await readMailSettings()));
+}
+
+/** Saves the email settings. A new app password is checked with Gmail before it is saved. */
+export async function saveMailSettings(input: {
+  enabled: boolean;
+  sender: string;
+  senderName: string;
+  recipients: string[];
+  autoReply: boolean;
+  appPassword?: string;
+  fallbackSender: string;
+  fallbackAppPassword?: string;
+}) {
+  return guard(async () => {
+    const current = await readMailSettings();
+    const sender = String(input.sender ?? "").trim().toLowerCase();
+    if (!EMAIL_RE.test(sender)) throw new Error("Please enter the Gmail address emails are sent from.");
+    const recipients = [...new Set((Array.isArray(input.recipients) ? input.recipients : []).map((r) => String(r).trim().toLowerCase()).filter(Boolean))];
+    const bad = recipients.find((r) => !EMAIL_RE.test(r));
+    if (bad) throw new Error(`"${bad}" is not a valid email address.`);
+    if (recipients.length > 20) throw new Error("Up to 20 recipients, please.");
+    if (input.enabled && !recipients.length) throw new Error("Add at least one email address to notify.");
+
+    const fallbackSender = String(input.fallbackSender ?? "").trim().toLowerCase();
+    if (fallbackSender && !EMAIL_RE.test(fallbackSender)) throw new Error("Please enter a valid backup Gmail address, or leave it empty.");
+    if (fallbackSender && fallbackSender === sender) throw new Error("The backup Gmail must be a different account from the main one.");
+
+    let appPassword = current.sender === sender ? current.appPassword : undefined;
+    if (String(input.appPassword ?? "").trim()) appPassword = await checkedPassword(sender, String(input.appPassword), "Main Gmail");
+    let fallbackAppPassword = fallbackSender && current.fallbackSender === fallbackSender ? current.fallbackAppPassword : undefined;
+    if (fallbackSender && String(input.fallbackAppPassword ?? "").trim()) {
+      fallbackAppPassword = await checkedPassword(fallbackSender, String(input.fallbackAppPassword), "Backup Gmail");
+    }
+    const next: MailSettings = {
+      enabled: Boolean(input.enabled),
+      sender,
+      senderName: String(input.senderName ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 80) || "Through My Iris",
+      recipients,
+      autoReply: Boolean(input.autoReply),
+      appPassword,
+      fallbackSender,
+      fallbackAppPassword,
+    };
+    if (next.enabled && !senders(next).length) throw new Error("Enter a Gmail app password to turn on email notifications.");
+    return viewOf(await writeMailSettings(next));
+  });
+}
+
+export async function sendMailTest() {
+  return guard(async () => {
+    const s = await readMailSettings();
+    if (!senders(s).length) throw new Error("Save a Gmail app password first.");
+    if (!s.recipients.length) throw new Error("Add at least one email address to notify.");
+    return { recipients: s.recipients, results: await sendTestEmail(s) };
   });
 }
 

@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   Library,
   LogOut,
+  Mail,
   Palette,
   Search,
   Shield,
@@ -34,8 +35,9 @@ import { MediaLibrary } from "./MediaLibrary";
 import { Enquiries } from "./Enquiries";
 import { Security } from "./Security";
 import { DriveSettings } from "./DriveSettings";
+import { EmailSettings } from "./EmailSettings";
 
-type View = "overview" | "gallery" | "media" | "enquiries" | "drive" | "security" | `section:${string}`;
+type View = "overview" | "gallery" | "media" | "enquiries" | "drive" | "email" | "security" | `section:${string}`;
 
 const SECTION_ICONS: Record<string, LucideIcon> = {
   brand: Store,
@@ -56,7 +58,7 @@ type Overview = {
   rootId: string;
 };
 
-const TOOL_VIEWS = ["overview", "gallery", "media", "enquiries", "drive", "security"] as const;
+const TOOL_VIEWS = ["overview", "gallery", "media", "enquiries", "drive", "email", "security"] as const;
 
 /** "#gallery" → the photo manager; "#edit-gallery" → the gallery page's text. */
 function viewFromHash(): View | null {
@@ -183,6 +185,7 @@ export function AdminApp({ email, storage }: { email: string; storage: "drive" |
       items: [
         ...SECTIONS.filter((s) => s.group === "Site").map((s) => ({ view: `section:${s.id}` as View, label: s.label, icon: SECTION_ICONS[s.id] ?? FileText })),
         { view: "drive" as View, label: "Google Drive", icon: Cloud },
+        { view: "email" as View, label: "Email notifications", icon: Mail },
         { view: "security" as View, label: "Login & security", icon: Shield },
       ],
     },
@@ -281,6 +284,7 @@ export function AdminApp({ email, storage }: { email: string; storage: "drive" |
           {view === "media" && <MediaLibrary usedIds={usedIds} />}
           {view === "enquiries" && <Enquiries onCount={setNewEnquiries} />}
           {view === "drive" && <DriveSettings onChanged={refreshOverview} />}
+          {view === "email" && <EmailSettings />}
           {view === "security" && <Security email={email} />}
           {section &&
             (content ? (
