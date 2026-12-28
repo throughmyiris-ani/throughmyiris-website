@@ -101,6 +101,16 @@ export function InfiniteGallery({ initial, total: initialTotal, categories, allL
     }
   }, [category, done, infinite, pageSize, total]);
 
+  // At the bottom the browser would hold on to the footer as photos are added above it, carrying the
+  // visitor down with it and loading without end. Without scroll anchoring they stay where they are.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("overflow-anchor", "none");
+    return () => {
+      root.style.removeProperty("overflow-anchor");
+    };
+  }, []);
+
   // Keep loading while the sentinel is near the viewport.
   useEffect(() => {
     const el = sentinel.current;
