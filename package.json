@@ -4,15 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && node scripts/postbuild.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "seed": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/seed.ts",
-    "drive:auth": "node scripts/drive-auth.mjs",
     "brand": "node scripts/brand.mjs",
     "test": "playwright test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "preview": "npm run build && npx wrangler pages dev out"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.13",

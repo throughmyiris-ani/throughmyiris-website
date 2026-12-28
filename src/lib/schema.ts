@@ -1,3 +1,5 @@
+import { PHOTOS_URL } from "./photo-loader";
+
 /**
  * Declarative description of every editable field. The admin UI renders forms
  * from this, so adding a field here (and to types/defaults) is all it takes to
@@ -470,4 +472,4 @@ export const SECTIONS: Section[] = [
   },
 ];
 
-export const mediaUrl = (id: string) => `/api/media/${encodeURIComponent(id)}`;
+export const mediaUrl = (id: string) => `${PHOTOS_URL}/${encodeURIComponent(id)}`;

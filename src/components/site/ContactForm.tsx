@@ -10,7 +10,7 @@ import { GlassInput, GlassInputError } from "@/components/liquid-glass/glass-inp
 import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
 import { FieldSelect } from "./FieldSelect";
 import { FORM_GLASS, GlassTextarea } from "./GlassTextarea";
-import { submitEnquiry, type EnquiryState } from "@/app/(site)/contact/actions";
+import { submitEnquiry, type EnquiryState } from "@/lib/enquiry";
 
 
 type Props = {
@@ -49,7 +49,7 @@ export function ContactForm({ eventTypes, submitLabel, successTitle, successText
       form.requestSubmit(); // lets each field shake and show its message
       throw new Error("invalid");
     }
-    const result = await submitEnquiry(state, new FormData(form));
+    const result = await submitEnquiry(new FormData(form));
     setState(result);
     if (!result.ok) throw new Error(result.message || "Not sent");
     setTimeout(() => setDone(true), 1100); // let the tick land first

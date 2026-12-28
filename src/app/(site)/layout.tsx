@@ -1,5 +1,4 @@
 import { getImageProps } from "next/image";
-import { cacheLife } from "next/cache";
 import { getContent } from "@/lib/data";
 import { mediaUrl } from "@/lib/schema";
 import { Header, type NavItem } from "@/components/site/Header";
@@ -9,7 +8,8 @@ import { JsonLd } from "@/components/site/JsonLd";
 import type { LogoImage } from "@/components/site/Logo";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [content, year] = await Promise.all([getContent(), currentYear()]);
+  const content = await getContent();
+  const year = new Date().getFullYear();
   const { nav, brand, contact } = content;
 
   const items: NavItem[] = [
@@ -51,10 +51,4 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Footer content={content} items={items} logo={logoAt(80)} year={year} />
     </SmoothScroll>
   );
-}
-
-async function currentYear() {
-  "use cache";
-  cacheLife("days");
-  return new Date().getFullYear();
 }

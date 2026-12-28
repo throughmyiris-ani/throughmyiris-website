@@ -48,3 +48,9 @@ playwright-report/
 test-results/
 .env*.local
 !.env.example
+
+# client photos: uploaded with the site, never committed (public repo)
+/public/photos/
+
+# Cloudflare local files
+/.wrangler/

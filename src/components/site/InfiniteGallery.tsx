@@ -21,6 +21,28 @@ type Props = {
 
 const MAX_RENDERED = 1500;
 
+/** The full photo list, downloaded once per visit (and again if that failed). */
+let list: Promise<GalleryItem[]> | null = null;
+function allPhotos() {
+  list ??= fetch("/gallery.json")
+    .then((res) => {
+      if (!res.ok) throw new Error(String(res.status));
+      return res.json() as Promise<GalleryItem[]>;
+    })
+    .catch((e) => {
+      list = null;
+      throw e;
+    });
+  return list;
+}
+
+async function photoPage(category: string, offset: number, limit: number) {
+  const all = await allPhotos();
+  const matching = category === "all" ? all : all.filter((i) => i.categoryId === category);
+  const items = matching.slice(offset, offset + limit);
+  return { items, total: matching.length, nextOffset: offset + items.length };
+}
+
 /**
  * Justified-rows gallery (no cropping, no layout shift — each tile's flex-grow
  * is its aspect ratio) that keeps loading as you scroll and, when "infinite"
@@ -52,10 +74,7 @@ export function InfiniteGallery({ initial, total: initialTotal, categories, allL
     setLoading(true);
     const req = ++request.current;
     try {
-      const params = new URLSearchParams({ offset: String(offset), limit: String(pageSize), category });
-      const res = await fetch(`/api/gallery?${params}`);
-      if (!res.ok) throw new Error(String(res.status));
-      const data = (await res.json()) as { items: GalleryItem[]; total: number; nextOffset: number };
+      const data = await photoPage(category, offset, pageSize);
       if (req !== request.current) return; // category changed meanwhile
       cursor.current = { offset: data.nextOffset, cycle };
       setTotal(data.total);
@@ -126,9 +145,7 @@ export function InfiniteGallery({ initial, total: initialTotal, categories, allL
     setLoading(true);
     cursor.current = { offset: 0, cycle: 0 };
     try {
-      const res = await fetch(`/api/gallery?${new URLSearchParams({ offset: "0", limit: String(pageSize), category: id })}`);
-      if (!res.ok) throw new Error(String(res.status));
-      const data = (await res.json()) as { items: GalleryItem[]; total: number; nextOffset: number };
+      const data = await photoPage(id, 0, pageSize);
       if (req !== request.current) return; // another tab was chosen meanwhile
       cursor.current = { offset: data.nextOffset, cycle: 0 };
       setTotal(data.total);

@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getContent } from "@/lib/data";
 
+export const dynamic = "force-static";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { seo } = await getContent();
   const base = (seo.siteUrl || process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");

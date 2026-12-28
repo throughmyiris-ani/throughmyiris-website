@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Geist, Instrument_Serif } from "next/font/google";
 import { getContent } from "@/lib/data";
 import { mediaUrl } from "@/lib/schema";
+import { photoFile } from "@/lib/photo-loader";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"], display: "swap" });
@@ -30,7 +31,7 @@ const DISPLAY_FONT = {
 export async function generateMetadata(): Promise<Metadata> {
   const { seo, brand } = await getContent();
   const base = seo.siteUrl || process.env.SITE_URL || "http://localhost:3000";
-  const og = seo.ogImage ? mediaUrl(seo.ogImage.id) : "/brand/og.jpg";
+  const og = seo.ogImage ? photoFile(mediaUrl(seo.ogImage.id), 1200) : "/brand/og.jpg";
   return {
     metadataBase: new URL(base),
     title: { default: seo.title, template: `%s — ${brand.name}` },
