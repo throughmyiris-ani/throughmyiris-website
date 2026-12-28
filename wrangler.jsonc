@@ -1,10 +1,14 @@
 {
-  // Cloudflare serves the static build in out/ (no server code yet).
+  // Cloudflare builds this from Git: static pages from out/, photos from KV.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "throughmyiris-website",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-17",
   "assets": {
     "directory": "./out",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/photos/*"]
+  },
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "4f79c31e72024c51ab417503aa141fc2" }]
 }

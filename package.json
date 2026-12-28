@@ -10,7 +10,7 @@
     "brand": "node scripts/brand.mjs",
     "test": "playwright test",
     "test:e2e": "playwright test",
-    "preview": "npm run build && npx wrangler pages dev out"
+    "preview": "npm run build && npx wrangler dev"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.13",

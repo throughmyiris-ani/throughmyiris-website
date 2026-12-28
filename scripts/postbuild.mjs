@@ -28,5 +28,6 @@ function walk(dir) {
 
 if (!existsSync("out/index.html")) throw new Error("out/ is missing: run `next build` first");
 walk("out");
-if (!existsSync("out/photos")) console.log("postbuild: photos are loaded from the photo host (see next.config.ts)");
+// Photos are served from KV (worker/index.js); local copies must not be uploaded with the pages.
+rmSync("out/photos", { recursive: true, force: true });
 console.log(`postbuild: ${renamed} preload files renamed`);

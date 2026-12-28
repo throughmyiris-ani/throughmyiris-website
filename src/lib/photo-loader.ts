@@ -1,8 +1,8 @@
 /** Every photo is stored in these widths: `<photos>/<id>/<width>.webp`. */
 export const PHOTO_WIDTHS = [480, 1200, 2400] as const;
 
-/** Where photos are served from. Set NEXT_PUBLIC_PHOTOS_URL to move them to a bucket (R2). */
-export const PHOTOS_URL = (process.env.NEXT_PUBLIC_PHOTOS_URL || "/photos").replace(/\/$/, "");
+/** Where photos are served from (worker/index.js). */
+export const PHOTOS_URL = "/photos";
 
 export function photoFile(src: string, width: number) {
   const size = PHOTO_WIDTHS.find((w) => w >= width) ?? PHOTO_WIDTHS[PHOTO_WIDTHS.length - 1];

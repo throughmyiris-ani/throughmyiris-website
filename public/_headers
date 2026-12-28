@@ -5,9 +5,6 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=63072000; includeSubDomains
 
-/photos/*
-  Cache-Control: public, max-age=31536000, immutable
-
 /brand/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
@@ -15,12 +12,5 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # The test address stays out of search engines; the real domain is not affected.
-https://:project.pages.dev/*
-  X-Robots-Tag: noindex
-
-# Photos may be indexed: the real site shows them from here.
-https://:project.pages.dev/photos/*
-  ! X-Robots-Tag
-
 https://:worker.:account.workers.dev/*
   X-Robots-Tag: noindex
