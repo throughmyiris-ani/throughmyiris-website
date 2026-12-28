@@ -28,5 +28,5 @@ function walk(dir) {
 
 if (!existsSync("out/index.html")) throw new Error("out/ is missing: run `next build` first");
 walk("out");
-if (!existsSync("out/photos")) console.warn("WARNING: out/photos is missing, so the site has no photos. Copy them to public/photos and build again.");
+if (!existsSync("out/photos")) console.log("postbuild: photos are loaded from the photo host (see next.config.ts)");
 console.log(`postbuild: ${renamed} preload files renamed`);

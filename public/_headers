@@ -17,3 +17,7 @@
 # The test address stays out of search engines; the real domain is not affected.
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
+
+# Photos may be indexed: the real site shows them from here.
+https://:project.pages.dev/photos/*
+  ! X-Robots-Tag

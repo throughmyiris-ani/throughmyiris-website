@@ -1,4 +1,12 @@
+import { existsSync } from "node:fs";
 import type { NextConfig } from "next";
+
+/**
+ * Client photos are not in this public repo. A build that has them in public/photos serves its own;
+ * a build from Git loads them from the hand-uploaded Pages project, until they move to R2.
+ */
+const photosUrl =
+  process.env.NEXT_PUBLIC_PHOTOS_URL || (existsSync("public/photos") ? "/photos" : "https://throughmyiris.pages.dev/photos");
 
 /**
  * Static build for Cloudflare Pages: `npm run build` writes plain files to `out/`.
@@ -6,6 +14,7 @@ import type { NextConfig } from "next";
  */
 const nextConfig: NextConfig = {
   output: "export",
+  env: { NEXT_PUBLIC_PHOTOS_URL: photosUrl },
   allowedDevOrigins: ["10.*.*.*", "172.*.*.*", "192.168.*.*", "*.local"],
   images: {
     // Photos are resized once, when they are added (see src/lib/photo-loader.ts).
