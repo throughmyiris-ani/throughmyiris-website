@@ -21,3 +21,6 @@ https://:project.pages.dev/*
 # Photos may be indexed: the real site shows them from here.
 https://:project.pages.dev/photos/*
   ! X-Robots-Tag
+
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex
